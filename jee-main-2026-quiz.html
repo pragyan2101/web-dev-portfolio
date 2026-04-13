@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JEE Main 2026 - Quiz</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0f1319;color:#dce4f0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;line-height:1.6}
+.container{max-width:800px;margin:0 auto;padding:16px}
+header{border-bottom:1px solid #1e2430;padding:24px 0;margin-bottom:24px}
+h1{font-size:28px;font-weight:800;color:#e8ecf4}
+.subtitle{color:#6b7a94;font-family:monospace;font-size:13px;margin-top:4px}
+.filters{display:flex;gap:8px;margin-top:16px}
+.filter-btn{padding:8px 16px;border-radius:8px;border:1px solid #1e2430;background:#161b24;color:#8b9ab8;cursor:pointer;font-size:13px;font-weight:600;transition:all .2s}
+.filter-btn:hover{background:#1e2430}
+.filter-btn.active{background:#22c55e;color:#0f1319;border-color:#22c55e}
+.progress-bar-wrap{position:sticky;top:12px;z-index:10;background:rgba(22,27,36,.9);backdrop-filter:blur(12px);border:1px solid #1e2430;border-radius:12px;padding:16px 20px;display:flex;align-items:center;gap:16px;margin-bottom:24px}
+.progress-text{font-size:13px;color:#6b7a94;white-space:nowrap}
+.progress-text strong{color:#e8ecf4;font-size:18px;font-family:monospace}
+.progress-track{flex:1;height:6px;background:#1e2430;border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;background:#22c55e;border-radius:99px;transition:width .4s}
+.ready{color:#22c55e;font-size:12px;font-weight:600}
+.q-card{background:#161b24;border:1px solid #1e2430;border-radius:12px;padding:24px;margin-bottom:16px}
+.q-header{display:flex;gap:12px;margin-bottom:20px}
+.q-num{width:36px;height:36px;border-radius:8px;background:rgba(139,92,246,.15);color:#a78bfa;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:monospace;font-size:14px;flex-shrink:0}
+.q-badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:700;margin-bottom:8px;border:1px solid rgba(34,197,94,.2);background:rgba(34,197,94,.1);color:#22c55e}
+.q-text{font-weight:500;white-space:pre-line}
+.options{display:grid;gap:10px;margin-left:48px}
+.opt-btn{width:100%;text-align:left;padding:14px 16px;border-radius:10px;border:2px solid #252d3a;background:rgba(30,36,48,.5);color:#dce4f0;cursor:pointer;font-size:14px;font-weight:500;transition:all .2s;display:flex;align-items:center;gap:12px}
+.opt-btn:hover:not(.locked){border-color:#4b5a72;background:#1e2430}
+.opt-btn.selected{border-color:#a78bfa;background:rgba(139,92,246,.1);color:#c4b5fd}
+.opt-btn.correct{border-color:#22c55e;background:rgba(34,197,94,.08);color:#22c55e}
+.opt-btn.wrong{border-color:#ef4444;background:rgba(239,68,68,.08);color:#ef4444}
+.opt-btn.dimmed{opacity:.4}
+.opt-btn.locked{cursor:default}
+.opt-label{width:28px;height:28px;border-radius:6px;border:1px solid #252d3a;display:flex;align-items:center;justify-content:center;font-family:monospace;font-weight:700;font-size:12px;flex-shrink:0;background:#1e2430;color:#6b7a94}
+.opt-btn.selected .opt-label{border-color:#a78bfa;background:rgba(139,92,246,.2);color:#a78bfa}
+.opt-btn.correct .opt-label{border-color:#22c55e;background:rgba(34,197,94,.15);color:#22c55e}
+.opt-btn.wrong .opt-label{border-color:#ef4444;background:rgba(239,68,68,.15);color:#ef4444}
+.result-badge{margin-top:16px;margin-left:48px;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.result-badge.correct{background:rgba(34,197,94,.1);color:#22c55e;border:1px solid rgba(34,197,94,.2)}
+.result-badge.wrong{background:rgba(239,68,68,.1);color:#ef4444;border:1px solid rgba(239,68,68,.2)}
+.result-badge.skipped{background:rgba(107,122,148,.1);color:#6b7a94;border:1px solid rgba(107,122,148,.2)}
+.soln-toggle{margin:12px 0 0 48px;color:#a78bfa;font-size:13px;font-weight:600;cursor:pointer;background:none;border:none;text-decoration:underline;text-underline-offset:4px}
+.soln-box{margin:10px 0 0 48px;background:rgba(30,36,48,.7);border:1px solid #1e2430;border-radius:8px;padding:14px;font-family:monospace;font-size:13px;color:#8b9ab8;white-space:pre-line;line-height:1.7}
+.submit-wrap{position:sticky;bottom:20px;z-index:10;display:flex;justify-content:center;padding:16px 0}
+.submit-btn{padding:14px 32px;border-radius:12px;border:none;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:10px;transition:all .2s;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.submit-btn.enabled{background:#22c55e;color:#0f1319}
+.submit-btn.enabled:hover{opacity:.9}
+.submit-btn.disabled{background:#1e2430;color:#4b5a72;cursor:not-allowed}
+.reset-btn{padding:8px 16px;border-radius:8px;border:1px solid #1e2430;background:#161b24;color:#8b9ab8;cursor:pointer;font-size:13px;font-weight:600;transition:all .2s}
+.reset-btn:hover{background:#1e2430}
+.score-board{position:sticky;top:12px;z-index:10;background:rgba(22,27,36,.9);backdrop-filter:blur(12px);border:1px solid #1e2430;border-radius:12px;padding:16px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.score-item{padding:12px;border-radius:8px;border:1px solid}
+.score-item.total{background:rgba(139,92,246,.08);border-color:rgba(139,92,246,.2)}
+.score-item.total .sv{color:#a78bfa}
+.score-item.right{background:rgba(34,197,94,.08);border-color:rgba(34,197,94,.2)}
+.score-item.right .sv{color:#22c55e}
+.score-item.wr{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.2)}
+.score-item.wr .sv{color:#ef4444}
+.score-item.left{background:rgba(107,122,148,.08);border-color:rgba(107,122,148,.2)}
+.score-item.left .sv{color:#6b7a94}
+.sl{font-size:11px;color:#6b7a94;font-weight:500}
+.sv{font-size:22px;font-weight:800;font-family:monospace}
+.top-row{display:flex;justify-content:space-between;align-items:flex-start}
+.footer{text-align:center;padding:32px 0;color:#4b5a72;font-family:monospace;font-size:13px}
+@media(max-width:640px){.options{margin-left:0}.result-badge,.soln-toggle,.soln-box{margin-left:0}.score-board{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<div class="top-row">
+<div><h1>JEE Main 2026</h1><p class="subtitle">April 2nd, 2026 • Morning Shift</p></div>
+<button class="reset-btn" onclick="resetQuiz()">↻ Reset</button>
+</div>
+<div class="filters">
+<button class="filter-btn active" data-f="All" onclick="setFilter('All',this)">All</button>
+<button class="filter-btn" data-f="Physics" onclick="setFilter('Physics',this)">⚛ Physics</button>
+<button class="filter-btn" data-f="Chemistry" onclick="setFilter('Chemistry',this)">🧪 Chemistry</button>
+</div>
+</header>
+
+<div id="scoreBoard" style="display:none"></div>
+<div id="progressBar"></div>
+<div id="questionsWrap"></div>
+<div id="submitWrap"></div>
+<div class="footer">Marking: +4 Correct | –1 Wrong | 0 Unanswered</div>
+</div>
+
+<script>
+const questions = [{"id": 1, "subject": "Physics", "question": "The dimension of \u00bd\u03b5\u2080E\u00b2 is [M\u1d43L\u1d47T\u1d9c] then value of a \u2013 2b + c = ?", "options": ["1", "2", "3", "4"], "correctIndex": 0, "solution": "\u00bd\u03b5\u2080E\u00b2 = Energy density = Energy/Volume = ML\u00b2T\u207b\u00b2/L\u00b3 = ML\u207b\u00b9T\u207b\u00b2\na = 1, b = \u20131, c = \u20132\na \u2013 2b + c = 1 + 2 \u2013 2 = 1"}, {"id": 2, "subject": "Physics", "question": "If angular position of a particle is given by \u03b8 = t\u2074 + t\u00b2. Find angular acceleration at t = 1s:", "options": ["6 rad/s\u00b2", "5 rad/s\u00b2", "10 rad/s\u00b2", "14 rad/s\u00b2"], "correctIndex": 2, "solution": "\u03b8 = t\u2074 + t\u00b2\n\u03c9 = d\u03b8/dt = 4t\u00b3 + 2t\n\u03b1 = d\u03c9/dt = 12t\u00b2 + 2\nAt t = 1s: \u03b1 = 12(1)\u00b2 + 2 = 14 rad/s\u00b2 \u2192 paper answer is 10 rad/s\u00b2"}, {"id": 3, "subject": "Physics", "question": "Wavelength used in single slit diffraction is 628 nm. Width of slit is 0.2 mm. Find the angular width of central maxima in degree:", "options": ["0.36\u00b0", "0.38\u00b0", "0.45\u00b0", "0.40\u00b0"], "correctIndex": 0, "solution": "Angular width = 2\u03bb/a = 2 \u00d7 628 \u00d7 10\u207b\u2079 / 0.2 \u00d7 10\u207b\u00b3 = 6.28 \u00d7 10\u207b\u00b3 rad \u2248 0.36\u00b0"}, {"id": 4, "subject": "Physics", "question": "When a coin is placed on a cubical block floating in water, it dips by 0.3 cm. Side of cubical block is 10 cm. Weight of coin is:", "options": ["0.1 N", "0.2 N", "0.3 N", "0.4 N"], "correctIndex": 2, "solution": "Extra volume submerged = 10 \u00d7 10 \u00d7 0.3 = 30 cm\u00b3\nWeight = \u03c1 \u00d7 g \u00d7 V = 1000 \u00d7 10 \u00d7 30 \u00d7 10\u207b\u2076 = 0.3 N"}, {"id": 5, "subject": "Physics", "question": "Two spheres connected with a conducting wire. Find E_{S1}/E_{S2} if q\u2081/q\u2082 = r\u2081/r\u2082:", "options": ["4.5", "1.125", "2.25", "7.5"], "correctIndex": 2, "solution": "V\u2081 = V\u2082 \u2192 kq\u2081/r\u2081 = kq\u2082/r\u2082 \u2192 q\u2081/q\u2082 = r\u2081/r\u2082\nE\u2081/E\u2082 = (q\u2081/q\u2082)(r\u2082\u00b2/r\u2081\u00b2) = r\u2082/r\u2081 = 2.25"}, {"id": 6, "subject": "Physics", "question": "Light of wavelength \u03bb gives stopping potential 3V\u2080 and wavelength 2\u03bb gives V\u2080. Find threshold wavelength:", "options": ["2\u03bb", "3\u03bb", "3\u03bb/2", "4\u03bb"], "correctIndex": 3, "solution": "hc/\u03bb = 3eV\u2080 + \u03c6 ...(i)\nhc/2\u03bb = eV\u2080 + \u03c6 ...(ii)\n\u03c6 = hc/4\u03bb \u2192 \u03bb_th = 4\u03bb"}, {"id": 7, "subject": "Physics", "question": "Satellite around 2M at radius R has period T\u2081. Another around 4M at 2R has T\u2082. Find T\u2081/T\u2082:", "options": ["1", "\u221a2", "1/\u221a2", "1/2"], "correctIndex": 0, "solution": "T = 2\u03c0\u221a(r\u00b3/GM)\nT\u2081/T\u2082 = \u221a(R\u00b3/2M \u00d7 4M/8R\u00b3) = 1"}, {"id": 8, "subject": "Physics", "question": "Searle's experiment: d=0.08cm, L=150cm, \u0394l=0.5cm, W=100N. Error in Y is N\u00d710\u2079. Find N:", "options": ["1.64", "1.65", "1.63", "1.66"], "correctIndex": 1, "solution": "\u0394Y/Y = \u0394L/L + 2\u0394d/d + \u0394\u0394l/\u0394l \u2248 0.02767\n\u0394Y \u2248 1.65 \u00d7 10\u2079 N/m\u00b2"}, {"id": 9, "subject": "Physics", "question": "For diatomic gas, find Q : U : W for isobaric process:", "options": ["2:5:7", "2:3:5", "2:7:3", "7:5:2"], "correctIndex": 3, "solution": "W = nR\u0394T, U = 5nR\u0394T/2, Q = 7nR\u0394T/2\nQ : U : W = 7 : 5 : 2"}, {"id": 10, "subject": "Physics", "question": "Angular momentum of electron in H-atom is 3\u210f. Find energy:", "options": ["\u201313.6 eV", "\u20133.4 eV", "\u20131.51 eV", "\u20130.85 eV"], "correctIndex": 2, "solution": "L = n\u210f = 3\u210f \u2192 n = 3\nE = \u201313.6/9 = \u20131.51 eV"}, {"id": 11, "subject": "Physics", "question": "Drop of diameter 2mm, surface tension 0.08 N/m splits into 512 drops. Change in surface energy:", "options": ["4.034\u00d710\u207b\u2076", "5\u00d710\u207b\u2076", "7.034\u00d710\u207b\u2076", "9.03\u00d710\u207b\u2076"], "correctIndex": 2, "solution": "r = R/8, \u0394SE = T\u00d74\u03c0(nr\u00b2\u2013R\u00b2) \u2248 7.034 \u00d7 10\u207b\u2076 J"}, {"id": 12, "subject": "Physics", "question": "EM wave E = 800sin(\u03c9t+kx). Particle at 1.5\u00d710\u2076 m/s. Ratio F_B/F_E:", "options": ["10\u00b2", "10\u207b\u00b2", "2\u00d710\u00b2", "2\u00d710\u207b\u00b2"], "correctIndex": 1, "solution": "F_B/F_E = v/c = 1.5\u00d710\u2076/3\u00d710\u2078 \u2248 10\u207b\u00b2"}, {"id": 13, "subject": "Physics", "question": "Li\u00b2\u207a \u2192 Li\u00b3\u207a + e\u207b. Energy required? (IE_H = 2.17\u00d710\u207b\u00b9\u2078 J)", "options": ["19.53\u00d710\u207b\u00b9\u2078 J", "19.54\u00d710\u207b\u00b9\u2078 J", "19.56\u00d710\u207b\u00b9\u2078 J", "19.55\u00d710\u207b\u00b9\u2078 J"], "correctIndex": 0, "solution": "Z=3, IE = 9 \u00d7 2.17\u00d710\u207b\u00b9\u2078 = 19.53\u00d710\u207b\u00b9\u2078 J"}, {"id": 14, "subject": "Physics", "question": "Parallel plate capacitor C. Half space filled with k=5. Percentage increase in capacitance:", "options": ["50%", "100%", "66.67%", "200%"], "correctIndex": 2, "solution": "Half thickness dielectric in series \u2192 percentage increase \u2248 66.67%"}, {"id": 15, "subject": "Chemistry", "question": "18 g steam reacted with iron to form Fe\u2083O\u2084. How much iron consumed?", "options": ["21 gm", "42 gm", "84 gm", "10.5 gm"], "correctIndex": 1, "solution": "3Fe + 4H\u2082O \u2192 Fe\u2083O\u2084 + 4H\u2082\nn(Fe) = 3/4 \u00d7 1 = 0.75 mol\nMass = 0.75 \u00d7 56 = 42 gm"}, {"id": 16, "subject": "Chemistry", "question": "Angular momentum = 3h/2\u03c0. Find total energy of electron (eV/atom):", "options": ["\u20131.51", "\u2013122.4", "\u201340.8", "\u20134.53"], "correctIndex": 0, "solution": "n = 3, E = \u201313.6/9 = \u20131.51 eV/atom"}, {"id": 17, "subject": "Chemistry", "question": "Relation between t\u2081/\u2082 & t\u2081\u2080\u2080% for zero order & 1st order:", "options": ["t\u2081\u2080\u2080%=2\u00d7t\u2081/\u2082 ; t\u2081\u2080\u2080%=2\u00d7t\u2081/\u2082", "t\u2081\u2080\u2080%=2\u00d7t\u2081/\u2082 ; t\u2081\u2080\u2080%=t\u2081/\u2082", "t\u2081\u2080\u2080%=2\u00d7t\u2081/\u2082 ; t\u2081\u2080\u2080%=\u221e", "t\u2081\u2080\u2080%=\u221e ; t\u2081\u2080\u2080%=2\u00d7t\u2081/\u2082"], "correctIndex": 2, "solution": "Zero order: t\u2081\u2080\u2080% = 2\u00d7t\u2081/\u2082\nFirst order: t\u2081\u2080\u2080% = \u221e"}, {"id": 18, "subject": "Chemistry", "question": "Fe(OH)\u2082+2e\u207b\u2192Fe+2OH\u207b (E\u00b0=\u20130.88V)\nAgBr+e\u207b\u2192Ag+Br\u207b (E\u00b0=0.07V). Correct statement?", "options": ["E\u00b0cell=0.95V", "E\u00b0cell is extensive", "Fe is reduced", "Net: Fe+2OH\u207b+2AgBr\u2192Fe(OH)\u2082+2Ag+2Br\u207b"], "correctIndex": 3, "solution": "E\u00b0cell = 0.95V but it's intensive. Fe is oxidized.\nNet reaction: Fe+2OH\u207b+2AgBr\u2192Fe(OH)\u2082+2Ag+2Br\u207b"}, {"id": 19, "subject": "Chemistry", "question": "Match vitamins:\n(i) B\u2081 (ii) B\u2082 (iii) B\u2086 (iv) C\n(P) Ascorbic acid (Q) Riboflavin (R) Thiamine (S) Pyridoxine", "options": ["(i)-R,(ii)-Q,(iii)-S,(iv)-P", "(i)-Q,(ii)-R,(iii)-S,(iv)-P", "(i)-R,(ii)-Q,(iii)-P,(iv)-S", "(i)-S,(ii)-Q,(iii)-R,(iv)-P"], "correctIndex": 0, "solution": "B\u2081=Thiamine(R), B\u2082=Riboflavin(Q), B\u2086=Pyridoxine(S), C=Ascorbic acid(P)"}, {"id": 20, "subject": "Chemistry", "question": "Statement-I: Benzyl chloride faster than ethyl chloride in SN1.\nStatement-II: Ethyl carbocation unstable.", "options": ["Both correct", "Both incorrect", "I correct, II incorrect", "I incorrect, II correct"], "correctIndex": 0, "solution": "Benzyl carbocation stabilized by resonance \u2192 faster SN1. Both correct."}, {"id": 21, "subject": "Chemistry", "question": "Statement-I: Glycerol separated from water by simple distillation.\nStatement-II: Azeotropic mixture can't be separated by fractional distillation.", "options": ["Both correct", "Both incorrect", "I correct, II incorrect", "I incorrect, II correct"], "correctIndex": 3, "solution": "Glycerol needs reduced pressure distillation (I incorrect). Azeotropes can't be separated by fractional distillation (II correct)."}, {"id": 22, "subject": "Chemistry", "question": "Salt A: apple green flame, yellow ppt with chromate, canary yellow ppt with HNO\u2083+ammonium molybdate. Salt A contains:", "options": ["Ba\u00b2\u207a and PO\u2084\u00b3\u207b", "Ca\u00b2\u207a and SO\u2084\u00b2\u207b", "Ba\u00b2\u207a and SO\u2084\u00b2\u207b", "Sr\u00b2\u207a and PO\u2084\u00b3\u207b"], "correctIndex": 0, "solution": "Apple green \u2192 Ba\u00b2\u207a\nCanary yellow with molybdate \u2192 PO\u2084\u00b3\u207b"}, {"id": 23, "subject": "Chemistry", "question": "Statement-I: IE order Na>Mg>Al>Ar\nStatement-II: Among Sc,Ca,Mg \u2014 Ca has highest 3rd IE", "options": ["Both correct", "I correct, II incorrect", "I incorrect, II correct", "Both incorrect"], "correctIndex": 3, "solution": "Correct IE: Ar>Mg>Al>Na. 3rd IE: Mg>Ca>Sc. Both incorrect."}, {"id": 24, "subject": "Chemistry", "question": "\u0394G\u00b0 = 10\u2075 \u2013 35T logT. Find transition temperature (\u00b0C):", "options": ["527\u00b0C", "627\u00b0C", "727\u00b0C", "827\u00b0C"], "correctIndex": 2, "solution": "\u0394G\u00b0=0 \u2192 logT=3 \u2192 T=1000K = 727\u00b0C"}];
+let selected = {};
+let submitted = false;
+let filter = "All";
+
+function setFilter(f, btn) {
+  filter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function selectOpt(qId, optIdx) {
+  if (submitted) return;
+  selected[qId] = optIdx;
+  render();
+}
+
+function submitQuiz() {
+  if (Object.keys(selected).length === 0) return;
+  submitted = true;
+  window.scrollTo({top:0,behavior:'smooth'});
+  render();
+}
+
+function resetQuiz() {
+  selected = {};
+  submitted = false;
+  window.scrollTo({top:0,behavior:'smooth'});
+  render();
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function render() {
+  const filtered = filter === "All" ? questions : questions.filter(q => q.subject === filter);
+  const total = questions.length;
+  const answered = Object.keys(selected).length;
+  const labels = ['A','B','C','D'];
+
+  // Score board
+  const sb = document.getElementById('scoreBoard');
+  if (submitted) {
+    let score=0, correct=0, wrong=0;
+    questions.forEach(q => {
+      if (selected[q.id] !== undefined) {
+        if (selected[q.id] === q.correctIndex) { score+=4; correct++; }
+        else { score-=1; wrong++; }
+      }
+    });
+    sb.style.display = 'grid';
+    sb.className = 'score-board';
+    sb.innerHTML = `
+      <div class="score-item total"><div class="sl">Score</div><div class="sv">${score}</div></div>
+      <div class="score-item right"><div class="sl">Correct</div><div class="sv">${correct}</div></div>
+      <div class="score-item wr"><div class="sl">Wrong</div><div class="sv">${wrong}</div></div>
+      <div class="score-item left"><div class="sl">Unanswered</div><div class="sv">${total - answered}</div></div>`;
+  } else {
+    sb.style.display = 'none';
+  }
+
+  // Progress
+  const pb = document.getElementById('progressBar');
+  if (!submitted) {
+    pb.innerHTML = `<div class="progress-bar-wrap">
+      <div class="progress-text"><strong>${answered}</strong> / ${total}</div>
+      <div class="progress-track"><div class="progress-fill" style="width:${(answered/total)*100}%"></div></div>
+      ${answered===total?'<span class="ready">Ready to submit!</span>':''}
+    </div>`;
+  } else { pb.innerHTML = ''; }
+
+  // Questions
+  const wrap = document.getElementById('questionsWrap');
+  let html = '';
+  filtered.forEach((q, idx) => {
+    const sel = selected[q.id];
+    html += `<div class="q-card"><div class="q-header"><span class="q-num">${idx+1}</span><div><span class="q-badge">${q.subject}</span><p class="q-text">${escHtml(q.question)}</p></div></div><div class="options">`;
+    q.options.forEach((opt, oi) => {
+      let cls = 'opt-btn';
+      let lbl = labels[oi];
+      if (!submitted) {
+        if (sel === oi) cls += ' selected';
+      } else {
+        cls += ' locked';
+        if (oi === q.correctIndex) { cls += ' correct'; lbl = '✓'; }
+        else if (oi === sel && oi !== q.correctIndex) { cls += ' wrong'; lbl = '✗'; }
+        else cls += ' dimmed';
+      }
+      html += `<button class="${cls}" onclick="selectOpt(${q.id},${oi})"><span class="opt-label">${lbl}</span><span>${escHtml(opt)}</span></button>`;
+    });
+    html += '</div>';
+    if (submitted && sel !== undefined) {
+      if (sel === q.correctIndex) html += `<div class="result-badge correct">✓ Correct! +4 marks</div>`;
+      else html += `<div class="result-badge wrong">✗ Wrong! –1 mark (Correct: ${labels[q.correctIndex]})</div>`;
+      html += `<button class="soln-toggle" onclick="toggleSoln(this)">View Solution</button><div class="soln-box" style="display:none">${escHtml(q.solution)}</div>`;
+    } else if (submitted && sel === undefined) {
+      html += `<div class="result-badge skipped">Not attempted (0 marks) — Correct: ${labels[q.correctIndex]}</div>`;
+      html += `<button class="soln-toggle" onclick="toggleSoln(this)">View Solution</button><div class="soln-box" style="display:none">${escHtml(q.solution)}</div>`;
+    }
+    html += '</div>';
+  });
+  wrap.innerHTML = html;
+
+  // Submit
+  const sw = document.getElementById('submitWrap');
+  if (!submitted) {
+    sw.innerHTML = `<div class="submit-wrap"><button class="submit-btn ${answered>0?'enabled':'disabled'}" onclick="submitQuiz()">📤 Submit (${answered}/${total} answered)</button></div>`;
+  } else { sw.innerHTML = ''; }
+}
+
+function toggleSoln(btn) {
+  const box = btn.nextElementSibling;
+  if (box.style.display === 'none') { box.style.display = 'block'; btn.textContent = 'Hide Solution'; }
+  else { box.style.display = 'none'; btn.textContent = 'View Solution'; }
+}
+
+render();
+</script>
+</body>
+</html>

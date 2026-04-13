@@ -1,0 +1,268 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1117;
+  --bg2:#181c27;
+  --bg3:#1e2436;
+  --border:#2a3050;
+  --border2:#3a4570;
+  --accent:#6c63ff;
+  --accent2:#8b83ff;
+  --green:#22c55e;
+  --green-bg:#0d2818;
+  --green-border:#166534;
+  --red:#ef4444;
+  --red-bg:#2d1010;
+  --red-border:#7f1d1d;
+  --gold:#f59e0b;
+  --text:#e2e8f0;
+  --text2:#94a3b8;
+  --text3:#64748b;
+  --card-shadow:0 2px 16px rgba(0,0,0,0.4);
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font-sans,'Inter',sans-serif)}
+.wrap{padding:1rem;max-width:740px;margin:0 auto}
+
+.topbar{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:1rem 1.25rem;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar-left h2{font-size:15px;font-weight:500;color:var(--text)}
+.topbar-left p{font-size:11px;color:var(--text3);margin-top:3px}
+.stats{display:flex;gap:8px}
+.stat-pill{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:6px 14px;text-align:center;min-width:56px}
+.stat-pill p{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.stat-pill span{font-size:16px;font-weight:500;color:var(--text)}
+.stat-pill.s-score span{color:var(--accent2)}
+.stat-pill.s-ok span{color:var(--green)}
+.stat-pill.s-bad span{color:var(--red)}
+
+.prog-wrap{margin-bottom:1rem}
+.prog-track{height:5px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px;transition:width .4s ease;width:0%}
+.prog-label{font-size:11px;color:var(--text3);margin-top:4px;text-align:right}
+
+.qcard{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin-bottom:1rem;transition:border-color .2s}
+.qcard:hover{border-color:var(--border2)}
+.qcard.state-correct{border-color:var(--green-border);box-shadow:0 0 0 1px var(--green-border)}
+.qcard.state-wrong{border-color:var(--red-border);box-shadow:0 0 0 1px var(--red-border)}
+
+.qtop{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.qbadge{font-size:10px;font-weight:500;background:var(--bg3);border:1px solid var(--border);color:var(--text3);padding:3px 10px;border-radius:20px;letter-spacing:.3px}
+.qbadge.int-badge{background:rgba(108,99,255,.15);border-color:rgba(108,99,255,.4);color:var(--accent2)}
+.qnum{font-size:11px;color:var(--accent2);font-weight:500}
+
+.qtext{font-size:14px;color:var(--text);line-height:1.7;margin-bottom:1.1rem}
+
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1.5px solid var(--border2);border-radius:12px;cursor:pointer;font-size:14px;color:var(--text2);background:var(--bg3);transition:all .15s;text-align:left;width:100%}
+.opt:hover:not(:disabled){border-color:var(--accent);background:rgba(108,99,255,.08);color:var(--text)}
+.opt:disabled{cursor:default}
+.opt-key{width:28px;height:28px;border-radius:8px;background:var(--bg2);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--text3);flex-shrink:0;transition:all .15s}
+.opt:hover:not(:disabled) .opt-key{background:rgba(108,99,255,.2);border-color:var(--accent);color:var(--accent2)}
+.opt.opt-correct{border-color:var(--green);background:var(--green-bg);color:#86efac}
+.opt.opt-correct .opt-key{background:var(--green);border-color:var(--green);color:#fff}
+.opt.opt-wrong{border-color:var(--red);background:var(--red-bg);color:#fca5a5}
+.opt.opt-wrong .opt-key{background:var(--red);border-color:var(--red);color:#fff}
+.opt.opt-reveal{border-color:var(--green);background:var(--green-bg);color:#86efac}
+.opt.opt-reveal .opt-key{background:var(--green);border-color:var(--green);color:#fff}
+
+.int-row{display:flex;gap:8px;align-items:center}
+.int-row input{flex:1;max-width:180px;padding:10px 14px;background:var(--bg3);border:1.5px solid var(--border2);border-radius:12px;font-size:14px;color:var(--text);outline:none;transition:border-color .15s}
+.int-row input:focus{border-color:var(--accent)}
+.int-row input:disabled{opacity:.6}
+.int-row button{padding:10px 20px;background:var(--accent);border:none;border-radius:12px;color:#fff;font-size:14px;font-weight:500;cursor:pointer;transition:opacity .15s}
+.int-row button:hover{opacity:.85}
+.int-row button:disabled{opacity:.4;cursor:default}
+
+.feedback{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.65;border-width:1px;border-style:solid}
+.feedback.fb-correct{background:var(--green-bg);border-color:var(--green-border);color:#bbf7d0}
+.feedback.fb-wrong{background:var(--red-bg);border-color:var(--red-border);color:#fecaca}
+.fb-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.fb-icon{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.fb-icon.ok{background:var(--green);color:#fff}
+.fb-icon.no{background:var(--red);color:#fff}
+.fb-title{font-weight:500;font-size:13px}
+.badge-mark{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;margin-left:4px}
+.badge-plus{background:rgba(34,197,94,.2);color:var(--green);border:1px solid rgba(34,197,94,.3)}
+.badge-minus{background:rgba(239,68,68,.2);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+.sol-text{color:var(--text2);font-size:13px;line-height:1.65;margin-top:4px}
+
+.summary{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;text-align:center;margin-top:1.25rem}
+.summary h3{font-size:20px;font-weight:500;color:var(--text);margin-bottom:4px}
+.summary p{font-size:13px;color:var(--text3);margin-bottom:1.5rem}
+.sum-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1rem}
+.sum-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:14px 8px;text-align:center}
+.sum-card p{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.sum-card span{font-size:22px;font-weight:500}
+.divider{height:1px;background:var(--border);margin:1rem 0}
+</style>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h2>JEE Main — Mathematics</h2>
+      <p>02 April 2026 · Morning Shift · 22 Questions</p>
+    </div>
+    <div class="stats">
+      <div class="stat-pill s-score"><p>Score</p><span id="sScore">0</span></div>
+      <div class="stat-pill s-ok"><p>Correct</p><span id="sCorr">0</span></div>
+      <div class="stat-pill s-bad"><p>Wrong</p><span id="sWrong">0</span></div>
+    </div>
+  </div>
+
+  <div class="prog-wrap">
+    <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+    <div class="prog-label"><span id="progTxt">0 / 22 answered</span></div>
+  </div>
+
+  <div id="qlist"></div>
+</div>
+
+<script>
+const Qs=[
+  {n:1,type:'mcq',q:'If y = f(x) is the solution of the differential equation (1 + sin x) dy/dx + cos x = 0, such that f(0) = 0, then f(π/2) is',opts:['ln 2','−ln 2','ln 3','ln 4'],ans:1,sol:'Integrating: dy + cos x/(1+sin x) dx = 0  →  y + ln(1+sin x) = C. Using f(0)=0 gives C=0. So y = −ln(1+sin x). At x=π/2: f(π/2) = −ln 2.'},
+  {n:2,type:'mcq',q:'The value of ∫₀³ (eˣ + e⁻ˣ) / ([x]!) dx equals   (where [·] denotes the greatest integer function)',opts:['(e³ + e² − e⁻² − e⁻³) / 2','(e³ − e² − e⁻² + e⁻³) / 2','e³ + e² − e⁻² − e⁻³','e³ − e² − e⁻² + e⁻³'],ans:0,sol:'Split into [0,1], [1,2], [2,3] with [x]! = 1, 1, 2 respectively. Computing each piece and simplifying yields (e³+e²−e⁻²−e⁻³)/2.'},
+  {n:3,type:'mcq',q:'Number of 7-digit numbers formed using all digits from {1,2,3,4,5} with at least one digit repeated is',opts:['16200','15600','16800','14800'],ans:2,sol:'Exactly one repeated: ⁵C₁ × 7!/3! = 4200. Exactly two repeated: ⁵C₂ × 7!/(2!2!) = 12600. Total = 16800.'},
+  {n:4,type:'mcq',q:'The range of f(x) = sin⁻¹( 1 / (x² − 2x + 2) ) is',opts:['(0, π/2)','[0, π/2)','(0, π/2]','[0, π/2]'],ans:2,sol:'Denominator = (x−1)²+1 ≥ 1, so argument ∈ (0,1]. sin⁻¹ maps (0,1] → (0, π/2]. Range = (0, π/2].'},
+  {n:5,type:'mcq',q:'Let x ∈ [−π, π] and S = {x : sin x(sin x + cos x) = a, a ∈ ℤ}. Number of elements in S equals',opts:['5','10','9','4'],ans:2,sol:'Range of sin x(sin x+cos x) is [(1−√2)/2,(1+√2)/2], so integers a=0 and a=1 only. a=0 gives 5 solutions; a=1 gives 4 solutions. Total = 9.'},
+  {n:6,type:'mcq',q:'A circle meets coordinate axes at 3 points with equal intercepts. It cuts a chord of length √14 on x+y=1. Square of its radius (centre in first quadrant) is',opts:['2','4','8','16'],ans:2,sol:'Circle has centre on y=x at (r/√2, r/√2). Using chord-distance formula: (√14/2)² + (|r√2−1|/√2)² = r². Solving gives r²=8.'},
+  {n:7,type:'mcq',q:'Let |a⃗| = 2, |b⃗| = 3. Maximum value of 3|3a⃗ + 2b⃗| + 4|3a⃗ − 2b⃗| is',opts:['50','60','70','80'],ans:1,sol:'E = 36cos(θ/2)+48sin(θ/2). Max = √(36²+48²) = √(1296+2304) = √3600 = 60.'},
+  {n:8,type:'mcq',q:'If P(ax² + 2√2 bx + c > 0 ∀ x ∈ ℝ) = m/n with a,b,c ∈ {1,2,3,4} and gcd(m,n)=1, then m+n is',opts:['81','18','78','17'],ans:0,sol:'Need 8b²−4ac<0 → 2b²<ac. Counting valid triples gives 17 favourable out of 64 total. P=17/64. m+n=81.'},
+  {n:9,type:'mcq',q:'For f(x) = |sin x / x| (x≠0), f(0)=1, the number of critical points in (−2π, 2π) is',opts:['3','5','7','1'],ans:0,sol:'Critical points occur where f\'=0 or undefined. These are x=−π, 0, π within the interval. So 3 critical points.'},
+  {n:10,type:'mcq',q:'Eccentricity of ellipse x²/a²+y²/b²=1 passing through (3,4) is √5/3. Length of latus rectum is',opts:['4√5/3','8√5/3','4√7/3','8√7/3'],ans:1,sol:'e²=5/9 → b²/a²=4/9. Passing through (3,4): a²=45, b²=20. LR = 2b²/a = 40/3√5 = 8√5/3.'},
+  {n:11,type:'mcq',q:'Foot of perpendicular from origin to the line through (1,1,1) with direction ratios ⟨2,3,4⟩ is',opts:['(11/29, 2/29, 7/29)','(11/29, −2/29, −7/29)','(11/29, 2/29, −7/29)','(−11/29, 2/29, −7/29)'],ans:2,sol:'Parametric foot: (2λ+1, 3λ+1, 4λ+1). Setting ON·(2,3,4)=0 gives 29λ+9=0 → λ=−9/29. Foot = (11/29, 2/29, −7/29).'},
+  {n:12,type:'mcq',q:'α, α+2 ∈ ℤ and n ∈ ℕ. They are roots of x(x+2)+(x+1)(x+3)+…+(x+n−1)(x+n+1)=4n. Find α+n.',opts:['0','1','2','3'],ans:2,sol:'After simplification, need D to be a perfect square, giving n=7. Equation becomes x²+8x+15=0, roots −3,−5. So α=−5, α+n=−5+7=2.'},
+  {n:13,type:'mcq',q:'Let K = sin(π/18)·sin(5π/18)·sin(7π/18). Then sin(10Kπ/3) equals',opts:['(√3−1)/(2√2)','(√3+1)/(2√2)','(√3+1)/4','(√3−1)/4'],ans:1,sol:'K = sin10°·sin50°·sin70° = (1/4)sin30° = 1/8. So 10Kπ/3 = 5π/12 = 75°. sin75° = (√6+√2)/4 = (√3+1)/(2√2).'},
+  {n:14,type:'mcq',q:'Value of I = ∫₀^(2√3) log₂(x²+4) dx + ∫₂⁴ √(2ˣ−4) dx',opts:['2√3','4√3','6√3','8√3'],ans:3,sol:'The two integrals are related by an inverse function property. I = 4·(2√3)−2·0 = 8√3.'},
+  {n:15,type:'int',q:'If Σₖ₌₁ⁿ aₖ = 6n³, evaluate Σₖ₌₁⁶ ((aₖ₊₁ − aₖ)/36)²',ans:91,sol:'aₙ=6(3n²−3n+1), so aₖ₊₁−aₖ=36k. Thus ((aₖ₊₁−aₖ)/36)²=k². Sum = Σₖ₌₁⁶ k² = 6·7·13/6 = 91.'},
+  {n:16,type:'int',q:'If lim(x→2) sin(x³−5x²+ax+b) / ((√(x−1)−1)·ln(x−1)) = m  (finite), find a+b+m.',ans:6,sol:'Numerator=0 at x=2: 2a+b=12. Second condition 3(4)−20+a=0 → a=8, b=−4. Limit value m=2. a+b+m=6.'},
+  {n:17,type:'int',q:'Line through (1,1,1) perpendicular to both î+2ĵ+2k̂ and 2î+2ĵ+k̂. Let (a,b,c) be foot of perpendicular from origin. Find 34(a+b+c).',ans:100,sol:'Direction = cross product = −2î+3ĵ−2k̂. Line: (x−1)/2=(y−1)/−3=(z−1)/2. Setting foot condition → λ=−1/17. a+b+c=50/17. 34×(50/17)=100.'},
+  {n:18,type:'int',q:'If ³⁶Cᵣ₊₁ = 6·(³⁵Cᵣ)/(k²−3), find number of ordered pairs (r,k) where r,k ∈ ℤ.',ans:4,sol:'Simplifies to k²=(r+19)/6. Valid: k²=4 (r=5) or k²=9 (r=35). So k=±2 or ±3. Four ordered pairs: (5,±2) and (35,±3).'},
+  {n:19,type:'int',q:'Midpoints of sides of a triangle are (5/2,3), (5/2,7) and (4,5). If incentre is (h,k), find 3h+k.',ans:13,sol:'Vertices: A=(1,5), B=(4,1), C=(4,9). Side lengths: AB=AC=5, BC=8. Incentre I=(24/9, 5). 3h+k=8+5=13.'},
+  {n:20,type:'int',q:'Domain of f(x)=√(log₀.₆|(2x−5)/(x²−4)|) is (−∞,a]∪{b}∪[c,d]∪(e,∞). Find a+b+c+d+e.',ans:4,sol:'Working through the log inequality conditions: a=−1−√10, b=1, c=−1+√10, d=5/2, e=5/2. Sum = (−1−√10)+1+(−1+√10)+(5/2)+(5/2) = −1+0+5 = 4.'},
+  {n:21,type:'int',q:'AP₁: first term=1, d=5, 101 terms. AP₂: first term=9, d=7, 71 terms. Find number of common terms.',ans:14,sol:'LCM(5,7)=35. First common term=16. General: 16+(n−1)·35≤499 → n≤14.8 → n=14.'},
+  {n:22,type:'int',q:'If 50(2x/(1+3i) + y/(1−2i)) = 31+17i where x,y ∈ ℝ, find 10(x+3y).',ans:75,sol:'After rationalising: 10x+10y=31 and −30x+20y=17. Solving: y=11/5, 10x=9. 10(x+3y)=9+66=75.'}
+];
+
+let score=0,corr=0,wrng=0,done=0;
+const T=Qs.length;
+
+function upd(){
+  document.getElementById('sScore').textContent=score;
+  document.getElementById('sCorr').textContent=corr;
+  document.getElementById('sWrong').textContent=wrng;
+  document.getElementById('progFill').style.width=Math.round(done/T*100)+'%';
+  document.getElementById('progTxt').textContent=done+' / '+T+' answered';
+}
+
+function build(){
+  const L=document.getElementById('qlist');
+  L.innerHTML='';
+  Qs.forEach((q,i)=>{
+    const c=document.createElement('div');
+    c.className='qcard';c.id='qc'+i;
+
+    const top=document.createElement('div');
+    top.className='qtop';
+    const nb=document.createElement('span');nb.className='qnum';nb.textContent='Q'+q.n;
+    const tb=document.createElement('span');
+    tb.className='qbadge'+(q.type==='int'?' int-badge':'');
+    tb.textContent=q.type==='int'?'Integer type':'Single correct';
+    top.appendChild(nb);top.appendChild(tb);
+    c.appendChild(top);
+
+    const qt=document.createElement('div');qt.className='qtext';qt.textContent=q.q;
+    c.appendChild(qt);
+
+    if(q.type==='mcq'){
+      const og=document.createElement('div');og.className='opts';
+      q.opts.forEach((o,j)=>{
+        const b=document.createElement('button');b.className='opt';b.id='op'+i+'_'+j;
+        b.innerHTML='<span class="opt-key">'+['A','B','C','D'][j]+'</span>'+o;
+        b.onclick=()=>doMCQ(i,j);
+        og.appendChild(b);
+      });
+      c.appendChild(og);
+    } else {
+      const row=document.createElement('div');row.className='int-row';
+      const inp=document.createElement('input');inp.type='number';inp.id='ii'+i;inp.placeholder='Enter your answer…';
+      const btn=document.createElement('button');btn.textContent='Submit';btn.id='ib'+i;
+      btn.onclick=()=>doInt(i);
+      inp.onkeydown=e=>{if(e.key==='Enter')doInt(i)};
+      row.appendChild(inp);row.appendChild(btn);
+      c.appendChild(row);
+    }
+
+    const fb=document.createElement('div');fb.id='fb'+i;fb.style.display='none';
+    c.appendChild(fb);
+    L.appendChild(c);
+  });
+}
+
+function lockAll(i){
+  Qs[i].opts.forEach((_,j)=>{const b=document.getElementById('op'+i+'_'+j);if(b)b.disabled=true;});
+}
+
+function showFB(i,isOk,msg,solText){
+  const fb=document.getElementById('fb'+i);
+  fb.className='feedback '+(isOk?'fb-correct':'fb-wrong');
+  fb.innerHTML=`<div class="fb-head"><div class="fb-icon ${isOk?'ok':'no'}">${isOk?'✓':'✗'}</div><span class="fb-title">${msg}</span></div><div class="sol-text">${solText}</div>`;
+  fb.style.display='block';
+  done++;upd();
+  if(done===T)addSummary();
+}
+
+function doMCQ(i,j){
+  const q=Qs[i];
+  if(document.getElementById('op'+i+'_'+q.ans).disabled)return;
+  lockAll(i);
+  const card=document.getElementById('qc'+i);
+  if(j===q.ans){
+    score+=4;corr++;
+    document.getElementById('op'+i+'_'+j).className='opt opt-correct';
+    card.className='qcard state-correct';
+    showFB(i,true,'Correct! <span class="badge-mark badge-plus">+4 marks</span>',q.sol);
+  } else {
+    score-=1;wrng++;
+    document.getElementById('op'+i+'_'+j).className='opt opt-wrong';
+    document.getElementById('op'+i+'_'+q.ans).className='opt opt-reveal';
+    card.className='qcard state-wrong';
+    showFB(i,false,'Wrong! <span class="badge-mark badge-minus">−1 mark</span> — Correct: <strong>'+['A','B','C','D'][q.ans]+'</strong>',q.sol);
+  }
+}
+
+function doInt(i){
+  const q=Qs[i];
+  const inp=document.getElementById('ii'+i);
+  const btn=document.getElementById('ib'+i);
+  if(!inp||inp.disabled||inp.value==='')return;
+  inp.disabled=true;btn.disabled=true;
+  const val=parseInt(inp.value);
+  const card=document.getElementById('qc'+i);
+  if(val===q.ans){
+    score+=4;corr++;
+    inp.style.borderColor='var(--green)';
+    card.className='qcard state-correct';
+    showFB(i,true,'Correct! <span class="badge-mark badge-plus">+4 marks</span>',q.sol);
+  } else {
+    score-=1;wrng++;
+    inp.style.borderColor='var(--red)';
+    card.className='qcard state-wrong';
+    showFB(i,false,'Wrong! <span class="badge-mark badge-minus">−1 mark</span> — Answer: <strong>'+q.ans+'</strong>',q.sol);
+  }
+}
+
+function addSummary(){
+  if(document.getElementById('sumCard'))return;
+  const pct=Math.round(corr/T*100);
+  let grade='';
+  if(pct>=80)grade='Excellent work!';
+  else if(pct>=60)grade='Good effort!';
+  else if(pct>=40)grade='Keep practising!';
+  else grade='More practice needed!';
+  const s=document.createElement('div');s.id='sumCard';s.className='summary';
+  s.innerHTML=`<h3>${grade}</h3><p>You've completed all 22 questions</p><div class="sum-grid"><div class="sum-card"><p>Total Score</p><span style="color:var(--accent2)">${score}</span></div><div class="sum-card"><p>Correct</p><span style="color:var(--green)">${corr}</span></div><div class="sum-card"><p>Wrong</p><span style="color:var(--red)">${wrng}</span></div><div class="sum-card"><p>Accuracy</p><span style="color:var(--gold)">${pct}%</span></div></div><div class="divider"></div><p style="font-size:12px;color:var(--text3)">Max possible: ${T*4} marks &nbsp;|&nbsp; You scored ${score} out of ${T*4}</p>`;
+  document.querySelector('.wrap').appendChild(s);
+}
+
+build();upd();
+</script>
